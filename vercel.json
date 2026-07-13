@@ -1,0 +1,12 @@
+{
+  "rewrites": [
+    {
+      "source": "/api/ark/:path*",
+      "destination": "https://ark.cn-beijing.volces.com/api/:path*"
+    },
+    {
+      "source": "/api/baiduocr/:path*",
+      "destination": "https://aip.baidubce.com/rest/2.0/ocr/:path*"
+    }
+  ]
+}
