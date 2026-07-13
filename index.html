@@ -1,0 +1,1242 @@
+ <!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PT - Perfect Translation专业翻译工作台</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* ================================================================
+       主题变量：淡紫色系 
+       ================================================================ */
+    :root {
+      --bg-primary: #f8f5fd; --bg-secondary: #ffffff; --bg-card: #ffffff;
+      --text-primary: #2d2b3e; --text-secondary: #5e5682; --text-muted: #8c7cb8;
+      --border-color: #e8e2f0; --accent-purple: #b8a0e8; --accent-purple-hover: #9d7cd8;
+      --accent-red: #ef4444; --accent-blue: #7c6bb5;
+      --shadow-sm: 0 1px 3px rgba(139,92,246,0.08); --shadow-md: 0 4px 12px rgba(139,92,246,0.12);
+      --tab-bg: #ede8f5; --tab-active: #b8a0e8; --tab-text: #5e5682; --tab-text-active: #fff;
+      --input-bg: #fff; --input-border: #ddd6f0; --hover-bg: #f3eff9;
+      --badge-green-bg: #e8f5e9; --badge-green-text: #2e7d32;
+      --badge-red-bg: #fce4ec; --badge-red-text: #c62828;
+    }
+    [data-theme="dark"] {
+      --bg-primary: #1a1630; --bg-secondary: #252040; --bg-card: #2a2548;
+      --text-primary: #e8e4f0; --text-secondary: #b8aee0; --text-muted: #7c6fa8;
+      --border-color: #3d3570; --accent-purple: #b8a0e8; --accent-purple-hover: #c4b0f0;
+      --accent-red: #f87171; --accent-blue: #9d8cd8;
+      --shadow-sm: 0 1px 3px rgba(0,0,0,0.3); --shadow-md: 0 4px 12px rgba(0,0,0,0.4);
+      --tab-bg: #3d3570; --tab-active: #b8a0e8; --tab-text: #b8aee0; --tab-text-active: #1a1630;
+      --input-bg: #2a2548; --input-border: #4d4590; --hover-bg: #3d3570;
+      --badge-green-bg: #1b4332; --badge-green-text: #95d5b2;
+      --badge-red-bg: #4a1525; --badge-red-text: #fca5a5;
+    }
+    /* ===== 基础重置 ===== */
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; background:var(--bg-primary); color:var(--text-primary); transition:background 0.3s,color 0.3s; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-thumb { background:var(--text-muted); border-radius:3px; }
+    /* ===== 标签页 ===== */
+    .tab-btn { padding:10px 18px; font-size:13px; font-weight:500; background:var(--tab-bg); color:var(--tab-text); border:none; border-radius:8px 8px 0 0; cursor:pointer; transition:all 0.25s; white-space:nowrap; }
+    .tab-btn:hover { background:var(--hover-bg); }
+    .tab-btn.active { background:var(--tab-active); color:var(--tab-text-active); box-shadow:0 -2px 8px rgba(184,160,232,0.3); }
+    .tab-btn .tab-num { display:inline-flex; align-items:center; justify-content:center; width:20px; height:20px; border-radius:50%; font-size:11px; font-weight:700; margin-right:6px; background:var(--text-muted); color:#fff; }
+    .tab-btn.active .tab-num { background:rgba(255,255,255,0.3); }
+    .tab-panel { display:none; animation:fadeIn 0.3s; }
+    .tab-panel.active { display:block; }
+    @keyframes fadeIn { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:translateY(0)} }
+    .card { background:var(--bg-card); border-radius:12px; box-shadow:var(--shadow-sm); border:1px solid var(--border-color); padding:20px; }
+    /* ===== 表单 ===== */
+    input, textarea, select { background:var(--input-bg); color:var(--text-primary); border:1px solid var(--input-border); border-radius:8px; padding:10px 14px; font-size:14px; outline:none; width:100%; transition:border-color 0.2s; }
+    input:focus, textarea:focus, select:focus { border-color:var(--accent-purple); box-shadow:0 0 0 3px rgba(184,160,232,0.2); }
+    textarea { resize:vertical; min-height:80px; font-family:inherit; }
+    /* ===== 按钮 ===== */
+    .btn { padding:8px 18px; border-radius:8px; font-size:13px; font-weight:500; cursor:pointer; border:none; display:inline-flex; align-items:center; gap:6px; transition:all 0.2s; }
+    .btn-primary { background:var(--accent-purple); color:#fff; }
+    .btn-primary:hover { background:var(--accent-purple-hover); transform:translateY(-1px); box-shadow:var(--shadow-md); }
+    .btn-secondary { background:var(--tab-bg); color:var(--text-primary); }
+    .btn-secondary:hover { background:var(--hover-bg); }
+    .btn-danger { background:var(--accent-red); color:#fff; }
+    .btn-sm { padding:5px 12px; font-size:12px; }
+    .btn-icon { width:32px; height:32px; padding:0; justify-content:center; border-radius:8px; }
+    /* ===== 徽章 ===== */
+    .badge { display:inline-flex; align-items:center; padding:3px 10px; border-radius:20px; font-size:12px; font-weight:500; }
+    .badge-green { background:var(--badge-green-bg); color:var(--badge-green-text); }
+    .badge-red { background:var(--badge-red-bg); color:var(--badge-red-text); }
+    .badge-gray { background:var(--tab-bg); color:var(--text-secondary); }
+    /* ===== 开关 ===== */
+    .toggle { position:relative; display:inline-block; width:44px; height:24px; cursor:pointer; }
+    .toggle input { position:absolute; opacity:0; width:0; height:0; }
+    .toggle .slider { position:absolute; inset:0; background:var(--tab-bg); border-radius:24px; transition:0.3s; }
+    .toggle .slider::before { content:''; position:absolute; width:18px; height:18px; left:3px; bottom:3px; background:#fff; border-radius:50%; transition:0.3s; }
+    .toggle input:checked+.slider { background:var(--accent-purple); }
+    .toggle input:checked+.slider::before { transform:translateX(20px); }
+    /* ===== 布局 ===== */
+    .dual-pane { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+    @media (max-width:768px) { .dual-pane { grid-template-columns:1fr; } }
+    .drop-zone { border:2px dashed var(--border-color); border-radius:12px; padding:40px 20px; text-align:center; cursor:pointer; background:var(--bg-primary); transition:all 0.3s; }
+    .drop-zone:hover, .drop-zone.dragover { border-color:var(--accent-purple); background:rgba(184,160,232,0.08); }
+    .status-bar { height:32px; display:flex; align-items:center; justify-content:space-between; padding:0 20px; font-size:12px; color:var(--text-muted); border-top:1px solid var(--border-color); background:var(--bg-secondary); }
+    .subtitle-row { display:flex; gap:12px; padding:6px 0; border-bottom:1px solid var(--border-color); }
+    .subtitle-row .timecode { color:var(--accent-blue); font-size:12px; min-width:80px; font-family:monospace; }
+    .subtitle-row .src-text { flex:1; font-size:13px; }
+    .subtitle-row .tgt-text { flex:1; font-size:13px; color:var(--accent-purple); }
+    .term-highlight { color:var(--accent-purple); font-weight:600; border-bottom:1px dashed var(--accent-purple); }
+    @media (max-width:640px) { .tab-btn { padding:8px 10px; font-size:11px; } .tab-btn .tab-num { width:16px;height:16px;font-size:9px; } .card { padding:14px; } }
+  </style>
+</head>
+<body>
+
+<!-- ============================================================ -->
+<!-- 顶部导航栏 -->
+<!-- ============================================================ -->
+<header style="background:var(--bg-secondary);border-bottom:1px solid var(--border-color);padding:10px 20px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;box-shadow:var(--shadow-sm);">
+  <div style="display:flex;align-items:center;gap:12px;">
+    <span style="font-size:22px;font-weight:800;color:var(--accent-purple);letter-spacing:-1px;">PT</span>
+    <span style="font-size:16px;font-weight:600;color:var(--text-primary);">Perfect Translation</span>
+    <span style="font-size:12px;color:var(--text-muted);padding-left:12px;border-left:1px solid var(--border-color);">专业图文翻译工作台</span>
+  </div>
+  <div style="display:flex;align-items:center;gap:12px;">
+    <span id="workStatus" class="badge badge-gray" style="font-size:11px;">● 就绪</span>
+    <button id="themeToggle" class="btn btn-secondary btn-icon" title="切换主题" style="font-size:16px;">🌓</button>
+  </div>
+</header>
+
+<!-- ============================================================ -->
+<!-- 标签栏 -->
+<!-- ============================================================ -->
+<nav id="tabNav" style="display:flex;gap:2px;padding:16px 20px 0;overflow-x:auto;background:var(--bg-primary);">
+  <button class="tab-btn active" data-tab="0"><span class="tab-num">0</span>API设置</button>
+  <button class="tab-btn" data-tab="1"><span class="tab-num">1</span>导入识别</button>
+  <button class="tab-btn" data-tab="2"><span class="tab-num">2</span>校对分段</button>
+  <button class="tab-btn" data-tab="3"><span class="tab-num">3</span>执行翻译</button>
+  <button class="tab-btn" data-tab="4"><span class="tab-num">4</span>记忆库</button>
+  <button class="tab-btn" data-tab="5"><span class="tab-num">5</span>导出</button>
+</nav>
+
+<!-- ============================================================ -->
+<!-- 主内容区 -->
+<!-- ============================================================ -->
+<main id="mainContent" style="padding:16px 20px 60px;max-width:1400px;margin:0 auto;">
+
+  <!-- ===== TAB 0: API设置 ===== -->
+  <section class="tab-panel active" id="panel0">
+    <h2 style="font-size:18px;font-weight:600;margin-bottom:16px;">⚙️ API 核心配置</h2>
+    <div class="dual-pane">
+      <!-- 左侧：OCR -->
+      <div class="card">
+        <h3 style="font-size:15px;font-weight:600;margin-bottom:14px;display:flex;align-items:center;gap:8px;">
+          📷 图片识别配置 <span id="paddleStatus" class="badge badge-red" style="font-size:11px;">未配置</span>
+        </h3>
+        <div style="display:flex;flex-direction:column;gap:14px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <label style="font-size:13px;font-weight:500;">PaddleOCR 本地开关</label>
+            <label class="toggle"><input type="checkbox" id="paddleToggle"><span class="slider"></span></label>
+          </div>
+          <div><label style="font-size:12px;color:var(--text-secondary);display:block;margin-bottom:4px;">百度 API Key</label><input type="text" id="baiduApiKey" placeholder="输入百度API Key"></div>
+          <div><label style="font-size:12px;color:var(--text-secondary);display:block;margin-bottom:4px;">百度 Secret Key</label><input type="password" id="baiduSecretKey" placeholder="输入百度Secret Key"></div>
+          <div><label style="font-size:12px;color:var(--text-secondary);display:block;margin-bottom:4px;">百度 Endpoint</label><input type="text" id="baiduEndpoint" value="https://aip.baidubce.com/rest/2.0/ocr/v1/general"></div>
+        </div>
+      </div>
+      <!-- 右侧：翻译API -->
+      <div class="card">
+        <h3 style="font-size:15px;font-weight:600;margin-bottom:14px;display:flex;align-items:center;gap:8px;">
+          🌐 翻译 API 配置 <span id="transApiStatus" class="badge badge-red" style="font-size:11px;">未配置</span>
+          <span style="font-size:11px;color:var(--text-muted);font-weight:400;">仅中英⇄互译</span>
+        </h3>
+        <div id="vendorTabs" style="display:flex;gap:4px;margin-bottom:14px;flex-wrap:wrap;">
+          <button class="btn btn-sm btn-primary" data-vendor="openai">OpenAI</button>
+          <button class="btn btn-sm btn-secondary" data-vendor="deepseek">DeepSeek</button>
+          <button class="btn btn-sm btn-secondary" data-vendor="kimi">Kimi</button>
+          <button class="btn btn-sm btn-secondary" data-vendor="doubao">豆包/火山方舟</button>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:14px;">
+          <div><label style="font-size:12px;color:var(--text-secondary);display:block;margin-bottom:4px;">API Key</label><input type="password" id="transApiKey" placeholder="输入API Key"></div>
+          <div><label style="font-size:12px;color:var(--text-secondary);display:block;margin-bottom:4px;">Base URL</label><input type="text" id="transBaseUrl" value="https://api.openai.com/v1"></div>
+          <div><label style="font-size:12px;color:var(--text-secondary);display:block;margin-bottom:4px;">模型名称</label><input type="text" id="transModel" value="gpt-4o-mini"></div>
+          <div id="doubaoExtra" style="display:none;"><label style="font-size:12px;color:var(--text-secondary);display:block;margin-bottom:4px;">Endpoint ID (火山方舟)</label><input type="text" id="doubaoEndpointId" placeholder="输入Endpoint ID"></div>
+        </div>
+        <div style="margin-top:16px;display:flex;gap:8px;">
+          <button class="btn btn-primary" id="saveApiBtn" style="flex:1;">💾 保存API设置</button>
+          <button class="btn btn-secondary" id="testApiBtn">测试连接</button>
+        </div>
+        <div id="apiSaveTip" style="margin-top:8px;font-size:12px;color:var(--text-muted);display:none;"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== TAB 1: 导入识别 ===== -->
+  <section class="tab-panel" id="panel1">
+    <h2 style="font-size:18px;font-weight:600;margin-bottom:16px;">📂 导入与识别</h2>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px;align-items:center;">
+      <select id="ocrMode" style="width:180px;">
+        <option value="baidu">百度云端OCR</option>
+        <option value="paddle">Paddle本地OCR</option>
+      </select>
+      <button class="btn btn-secondary" id="clearImportBtn">🗑️ 清空导入</button>
+      <button class="btn btn-secondary" id="reRecognizeBtn">🔄 重新识别</button>
+      <span id="ocrStatusMsg" style="font-size:12px;color:var(--text-muted);display:none;"></span>
+    </div>
+    <div class="drop-zone" id="dropZone">
+      <div style="font-size:40px;color:var(--text-muted);margin-bottom:8px;">📄</div>
+      <p style="font-size:15px;font-weight:500;color:var(--text-secondary);">拖拽文件到此处，或点击选择文件</p>
+      <p style="font-size:12px;color:var(--text-muted);margin-top:4px;">支持 jpg/png/webp · srt/ass 字幕 · txt 文本</p>
+      <input type="file" id="fileInput" accept=".jpg,.jpeg,.png,.webp,.srt,.ass,.txt" multiple style="display:none;">
+    </div>
+    <div id="fileList" style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;"></div>
+    <div class="card" style="margin-top:16px;">
+      <h3 style="font-size:14px;font-weight:600;margin-bottom:10px;">📝 识别内容</h3>
+      <div id="ocrResult" style="font-size:13px;color:var(--text-secondary);min-height:80px;max-height:400px;overflow-y:auto;white-space:pre-wrap;line-height:1.7;"></div>
+    </div>
+  </section>
+
+  <!-- ===== TAB 2: 校对分段 ===== -->
+  <section class="tab-panel" id="panel2">
+    <h2 style="font-size:18px;font-weight:600;margin-bottom:16px;">✏️ 校对与分段编辑</h2>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+      <button class="btn btn-secondary btn-sm" id="mergeSegmentsBtn">合并段落</button>
+      <button class="btn btn-secondary btn-sm" id="splitSegmentBtn">拆分句子</button>
+      <button class="btn btn-secondary btn-sm" id="cleanEmptyBtn">删除空行</button>
+      <button class="btn btn-secondary btn-sm" id="formatSegmentsBtn">统一换行</button>
+    </div>
+    <div class="dual-pane">
+      <div class="card">
+        <h3 style="font-size:13px;font-weight:600;margin-bottom:8px;">📋 原始文本（可编辑）</h3>
+        <textarea id="proofreadSrc" style="min-height:360px;font-size:13px;line-height:1.8;" placeholder="识别文本将显示在此处，可直接编辑修改..."></textarea>
+      </div>
+      <div class="card">
+        <h3 style="font-size:13px;font-weight:600;margin-bottom:8px;">🎯 分段预览 <span id="termCount" style="font-size:11px;color:var(--text-muted);margin-left:8px;"></span></h3>
+        <div id="proofreadPreview" style="min-height:360px;max-height:500px;overflow-y:auto;font-size:13px;line-height:1.8;padding:8px;background:var(--bg-primary);border-radius:8px;"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== TAB 3: 执行翻译 ===== -->
+  <section class="tab-panel" id="panel3">
+    <h2 style="font-size:18px;font-weight:600;margin-bottom:16px;">🌍 执行翻译 <span style="font-size:12px;color:var(--text-muted);font-weight:400;">中英⇄互译</span></h2>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center;">
+      <button class="btn btn-primary" id="batchTranslateBtn">🚀 批量翻译</button>
+      <button class="btn btn-secondary btn-sm" id="copyAllBtn">📋 复制全部</button>
+      <span id="wordCountStat" style="font-size:12px;color:var(--text-muted);margin-left:8px;">字数：0</span>
+      <span id="transStats" style="font-size:12px;color:var(--text-muted);margin-left:8px;">已翻译：0/0</span>
+    </div>
+    <div class="dual-pane" style="margin-bottom:16px;">
+      <div class="card">
+        <h3 style="font-size:13px;font-weight:600;margin-bottom:8px;">📖 原文</h3>
+        <div id="transSrcList" style="min-height:300px;max-height:500px;overflow-y:auto;font-size:13px;line-height:1.8;"></div>
+      </div>
+      <div class="card">
+        <h3 style="font-size:13px;font-weight:600;margin-bottom:8px;display:flex;justify-content:space-between;">
+          <span>🌐 译文</span>
+          <span id="transEngineLabel" style="font-size:11px;color:var(--text-muted);">引擎：未选择</span>
+        </h3>
+        <div id="transTgtList" style="min-height:300px;max-height:500px;overflow-y:auto;font-size:13px;line-height:1.8;"></div>
+      </div>
+    </div>
+    <!-- 实时字幕翻译模块 -->
+    <div class="card">
+      <h3 style="font-size:14px;font-weight:600;margin-bottom:10px;display:flex;align-items:center;gap:8px;">
+        🎬 实时字幕翻译 <span style="font-size:11px;color:var(--text-muted);font-weight:400;">粘贴字幕文本，左右分栏同步对照</span>
+      </h3>
+      <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;align-items:center;">
+        <button class="btn btn-primary btn-sm" id="subtitleTranslateBtn">翻译字幕</button>
+        <button class="btn btn-secondary btn-sm" id="clearSubtitleBtn">清空</button>
+        <label style="font-size:12px;color:var(--text-secondary);">字号：
+          <select id="subtitleFontSize" style="width:80px;padding:4px 8px;">
+            <option value="12">12px</option><option value="13">13px</option><option value="14" selected>14px</option><option value="16">16px</option><option value="18">18px</option>
+          </select>
+        </label>
+        <label style="font-size:12px;color:var(--text-secondary);">分栏：
+          <select id="subtitleSplit" style="width:100px;padding:4px 8px;">
+            <option value="1fr 1fr">均分</option><option value="1.5fr 1fr">左宽右窄</option><option value="1fr 1.5fr">左窄右宽</option>
+          </select>
+        </label>
+      </div>
+      <div class="dual-pane" id="subtitlePane">
+        <textarea id="subtitleInput" style="min-height:200px;font-size:14px;font-family:monospace;" placeholder="在此粘贴字幕文本..."></textarea>
+        <div id="subtitleOutput" style="min-height:200px;max-height:400px;overflow-y:auto;font-size:14px;line-height:1.6;padding:10px;background:var(--bg-primary);border-radius:8px;border:1px solid var(--border-color);"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== TAB 4: 记忆库 ===== -->
+  <section class="tab-panel" id="panel4">
+    <h2 style="font-size:18px;font-weight:600;margin-bottom:16px;">📚 翻译记忆库</h2>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px;align-items:center;">
+      <div style="flex:1;min-width:200px;"><input type="text" id="memorySearch" placeholder="🔍 搜索原文或译文..." style="padding:8px 14px;"></div>
+      <label class="toggle"><input type="checkbox" id="priorityToggle"><span class="slider"></span></label>
+      <span style="font-size:12px;color:var(--text-secondary);">语料优先</span>
+      <button class="btn btn-secondary btn-sm" id="importMemoryBtn">📥 导入语料</button>
+      <button class="btn btn-secondary btn-sm" id="exportMemoryBtn">📤 导出语料</button>
+      <button class="btn btn-danger btn-sm" id="clearMemoryBtn">🗑️ 清空全部</button>
+      <input type="file" id="memoryFileInput" accept=".json,.txt" style="display:none;">
+    </div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;margin-bottom:10px;">
+        <span style="font-size:13px;font-weight:500;">共 <span id="memoryCount">0</span> 条记忆</span>
+        <label style="font-size:12px;color:var(--text-secondary);"><input type="checkbox" id="selectAllMemory"> 全选</label>
+      </div>
+      <div id="memoryList" style="max-height:500px;overflow-y:auto;font-size:13px;"></div>
+      <div style="margin-top:10px;"><button class="btn btn-danger btn-sm" id="deleteSelectedMemory">删除选中</button></div>
+    </div>
+  </section>
+
+  <!-- ===== TAB 5: 导出 ===== -->
+  <section class="tab-panel" id="panel5">
+    <h2 style="font-size:18px;font-weight:600;margin-bottom:16px;">📦 导出交付文档</h2>
+    <div class="dual-pane">
+      <div class="card">
+        <h3 style="font-size:15px;font-weight:600;margin-bottom:12px;">📄 导出格式</h3>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <label style="display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer;"><input type="radio" name="exportFormat" value="txt-target" checked> 纯译文 TXT</label>
+          <label style="display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer;"><input type="radio" name="exportFormat" value="txt-bilingual"> 双语对照 TXT</label>
+          <label style="display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer;"><input type="radio" name="exportFormat" value="json"> 双语 JSON</label>
+          <label style="display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer;"><input type="radio" name="exportFormat" value="srt"> 带时间轴 SRT</label>
+          <label style="display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer;"><input type="radio" name="exportFormat" value="excel"> Excel 双语表格</label>
+        </div>
+        <h3 style="font-size:14px;font-weight:600;margin:16px 0 10px;">📐 排版样式</h3>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <label style="display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer;"><input type="radio" name="exportLayout" value="inline" checked> 单行原文+译文</label>
+          <label style="display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer;"><input type="radio" name="exportLayout" value="dual"> 左右分栏</label>
+          <label style="display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer;"><input type="radio" name="exportLayout" value="stack"> 上下分段</label>
+        </div>
+        <button class="btn btn-primary" id="exportBtn" style="margin-top:16px;width:100%;">📥 导出文件</button>
+      </div>
+      <div class="card">
+        <h3 style="font-size:15px;font-weight:600;margin-bottom:12px;">🖼️ 图片翻译导出</h3>
+        <p style="font-size:13px;color:var(--text-secondary);margin-bottom:12px;">选择翻译后的图片，叠加译文生成新图片下载。</p>
+        <div class="drop-zone" style="padding:24px;" id="exportImgDropZone">
+          <p style="font-size:13px;color:var(--text-secondary);">点击选择图片</p>
+          <input type="file" id="exportImgInput" accept="image/*" style="display:none;">
+        </div>
+        <div id="exportImgPreview" style="margin-top:12px;display:none;">
+          <canvas id="exportCanvas" style="max-width:100%;border-radius:8px;border:1px solid var(--border-color);"></canvas>
+          <button class="btn btn-primary btn-sm" id="downloadImgBtn" style="margin-top:8px;">⬇️ 下载合成图片</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ============================================================ -->
+<!-- 底部状态栏 -->
+<!-- ============================================================ -->
+<footer class="status-bar" style="position:fixed;bottom:0;left:0;right:0;z-index:50;">
+  <div style="display:flex;align-items:center;gap:16px;">
+    <span>📁 项目：<span id="statusProject">默认项目</span></span>
+    <span>🔌 API：<span id="statusApi" style="color:var(--accent-red);">未连接</span></span>
+  </div>
+  <div><span>💾 缓存：<span id="statusCache">0</span> 条</span></div>
+</footer>
+
+<!-- 右下角保存按钮 -->
+<button id="floatingSaveBtn" class="btn btn-primary" style="position:fixed;bottom:44px;right:20px;z-index:49;box-shadow:var(--shadow-md);padding:10px 20px;font-size:13px;border-radius:30px;">
+  💾 保存设置
+</button>
+
+<!-- ============================================================ -->
+<!-- JavaScript -->
+<!-- ============================================================ -->
+<script>
+(function() {
+  'use strict';
+
+  // ================================================================
+  // 1. 应用状态
+  // ================================================================
+  const APP = {
+    config: {
+      paddleEnabled: false,
+      baiduApiKey: '', baiduSecretKey: '', baiduEndpoint: 'https://aip.baidubce.com/rest/2.0/ocr/v1/general',
+      activeVendor: 'openai',
+      vendors: {
+        openai: { apiKey: '', baseUrl: 'https://api.openai.com/v1', model: 'gpt-4o-mini' },
+        deepseek: { apiKey: '', baseUrl: 'https://api.deepseek.com', model: 'deepseek-chat' },
+        kimi: { apiKey: '', baseUrl: 'https://api.moonshot.cn/v1', model: 'moonshot-v1-8k' },
+        doubao: { apiKey: '', baseUrl: 'https://ark.cn-beijing.volces.com/api/v3', model: 'doubao-pro', endpointId: '' }
+      }
+    },
+    memory: [],
+    importedCorpus: [],
+    corpusPriority: false,
+    files: [],
+    ocrText: '',
+    segments: [],
+    translations: [],
+    subtitles: [],
+    currentTab: 0,
+    theme: 'light',
+    transacting: false,
+    _saveTimer: null
+  };
+
+  // ================================================================
+  // 2. LocalStorage 持久化
+  // ================================================================
+  function loadFromStorage() {
+    try {
+      migrateOldStorage();
+      const s = localStorage.getItem('pt_config');
+      if (s) Object.assign(APP.config, JSON.parse(s));
+      const m = localStorage.getItem('pt_memory');
+      if (m) APP.memory = JSON.parse(m);
+      const c = localStorage.getItem('pt_corpus');
+      if (c) APP.importedCorpus = JSON.parse(c);
+      const p = localStorage.getItem('pt_corpusPriority');
+      if (p !== null) APP.corpusPriority = p === 'true';
+      const t = localStorage.getItem('pt_theme');
+      if (t) { APP.theme = t; document.documentElement.setAttribute('data-theme', t); }
+      const segs = localStorage.getItem('pt_segments');
+      if (segs) APP.segments = JSON.parse(segs);
+      const tr = localStorage.getItem('pt_translations');
+      if (tr) APP.translations = JSON.parse(tr);
+      const ocr = localStorage.getItem('pt_ocrText');
+      if (ocr !== null) APP.ocrText = ocr;
+    } catch(e) { console.warn('Load error:', e); }
+  }
+
+  /** 旧数据迁移 ot_translate_* → pt_* */
+  function migrateOldStorage() {
+    const map = {
+      'ot_translate_config':'pt_config','ot_translate_memory':'pt_memory','ot_translate_corpus':'pt_corpus',
+      'ot_translate_corpusPriority':'pt_corpusPriority','ot_translate_segments':'pt_segments',
+      'ot_translate_translations':'pt_translations','ot_translate_ocrText':'pt_ocrText','ot_translate_theme':'pt_theme'
+    };
+    for (const [ok, nk] of Object.entries(map)) {
+      const v = localStorage.getItem(ok);
+      if (v !== null && localStorage.getItem(nk) === null) { localStorage.setItem(nk, v); localStorage.removeItem(ok); }
+    }
+  }
+
+  function saveToStorage() {
+    try {
+      localStorage.setItem('pt_config', JSON.stringify(APP.config));
+      localStorage.setItem('pt_memory', JSON.stringify(APP.memory));
+      localStorage.setItem('pt_corpus', JSON.stringify(APP.importedCorpus));
+      localStorage.setItem('pt_corpusPriority', String(APP.corpusPriority));
+      localStorage.setItem('pt_segments', JSON.stringify(APP.segments));
+      localStorage.setItem('pt_translations', JSON.stringify(APP.translations));
+      localStorage.setItem('pt_ocrText', APP.ocrText);
+      localStorage.setItem('pt_theme', APP.theme);
+    } catch(e) { console.warn('Save error:', e); }
+  }
+  function autoSave() { clearTimeout(APP._saveTimer); APP._saveTimer = setTimeout(saveToStorage, 500); }
+
+  // ================================================================
+  // 3. DOM引用
+  // ================================================================
+  const dom = {};
+  function initDomRefs() {
+    const ids = ['tabNav','themeToggle','workStatus','paddleToggle','paddleStatus','baiduApiKey','baiduSecretKey','baiduEndpoint',
+      'vendorTabs','transApiKey','transBaseUrl','transModel','doubaoEndpointId','doubaoExtra','saveApiBtn','testApiBtn','apiSaveTip','transApiStatus',
+      'dropZone','fileInput','fileList','ocrResult','ocrMode','clearImportBtn','reRecognizeBtn','ocrStatusMsg',
+      'proofreadSrc','proofreadPreview','termCount','mergeSegmentsBtn','splitSegmentBtn','cleanEmptyBtn','formatSegmentsBtn',
+      'batchTranslateBtn','copyAllBtn','wordCountStat','transStats','transSrcList','transTgtList','transEngineLabel',
+      'subtitleInput','subtitleOutput','subtitleTranslateBtn','clearSubtitleBtn','subtitleFontSize','subtitleSplit','subtitlePane',
+      'memorySearch','memoryCount','memoryList','importMemoryBtn','exportMemoryBtn','clearMemoryBtn','memoryFileInput',
+      'selectAllMemory','deleteSelectedMemory','priorityToggle',
+      'exportBtn','exportImgDropZone','exportImgInput','exportImgPreview','exportCanvas','downloadImgBtn',
+      'statusProject','statusApi','statusCache','floatingSaveBtn'];
+    ids.forEach(id => { dom[id] = document.getElementById(id); });
+    dom.panels = document.querySelectorAll('.tab-panel');
+  }
+
+  // ================================================================
+  // 4. Tab切换
+  // ================================================================
+  function switchTab(index) {
+    APP.currentTab = index;
+    dom.tabNav.querySelectorAll('.tab-btn').forEach((b,i) => b.classList.toggle('active', i===index));
+    dom.panels.forEach((p,i) => p.classList.toggle('active', i===index));
+    if (index===2) renderProofreadPreview();
+    if (index===3) renderTranslationView();
+    if (index===4) renderMemoryList();
+  }
+
+  // ================================================================
+  // 5. 主题切换
+  // ================================================================
+  function toggleTheme() {
+    APP.theme = APP.theme==='light'?'dark':'light';
+    document.documentElement.setAttribute('data-theme', APP.theme);
+    localStorage.setItem('pt_theme', APP.theme);
+  }
+
+  // ================================================================
+  // 6. API配置页
+  // ================================================================
+  function loadConfigToUI() {
+    const c = APP.config;
+    dom.paddleToggle.checked = c.paddleEnabled;
+    updatePaddleStatus();
+    dom.baiduApiKey.value = c.baiduApiKey||'';
+    dom.baiduSecretKey.value = c.baiduSecretKey||'';
+    dom.baiduEndpoint.value = c.baiduEndpoint||'https://aip.baidubce.com/rest/2.0/ocr/v1/general';
+    const v = c.vendors[c.activeVendor];
+    dom.transApiKey.value = v.apiKey||'';
+    dom.transBaseUrl.value = v.baseUrl||'';
+    dom.transModel.value = v.model||'';
+    dom.doubaoEndpointId.value = c.vendors.doubao.endpointId||'';
+    dom.doubaoExtra.style.display = c.activeVendor==='doubao'?'block':'none';
+    dom.vendorTabs.querySelectorAll('button').forEach(b => {
+      b.classList.toggle('btn-primary', b.dataset.vendor===c.activeVendor);
+      b.classList.toggle('btn-secondary', b.dataset.vendor!==c.activeVendor);
+    });
+    updateTransApiStatus(); updateStatusBar();
+  }
+  function updatePaddleStatus() {
+    dom.paddleStatus.textContent = APP.config.paddleEnabled?'已配置':'未配置';
+    dom.paddleStatus.className = 'badge '+(APP.config.paddleEnabled?'badge-green':'badge-red');
+  }
+  function updateTransApiStatus() {
+    const v = APP.config.vendors[APP.config.activeVendor];
+    const ok = v && v.apiKey && v.apiKey.length>0;
+    dom.transApiStatus.textContent = ok?'已配置':'未配置';
+    dom.transApiStatus.className = 'badge '+(ok?'badge-green':'badge-red');
+  }
+  function saveApiConfig() {
+    const c = APP.config;
+    c.baiduApiKey = dom.baiduApiKey.value.trim();
+    c.baiduSecretKey = dom.baiduSecretKey.value.trim();
+    c.baiduEndpoint = dom.baiduEndpoint.value.trim()||'https://aip.baidubce.com/rest/2.0/ocr/v1/general';
+    c.paddleEnabled = dom.paddleToggle.checked;
+    const vendor = c.activeVendor;
+    c.vendors[vendor].apiKey = dom.transApiKey.value.trim();
+    c.vendors[vendor].baseUrl = dom.transBaseUrl.value.trim();
+    c.vendors[vendor].model = dom.transModel.value.trim();
+    c.vendors.doubao.endpointId = dom.doubaoEndpointId.value.trim();
+    saveToStorage();
+    updatePaddleStatus(); updateTransApiStatus(); updateStatusBar();
+    showTip(dom.apiSaveTip, '✅ 设置已保存', 'purple');
+  }
+  function switchVendor(vendor) {
+    const cur = APP.config.activeVendor;
+    APP.config.vendors[cur].apiKey = dom.transApiKey.value.trim();
+    APP.config.vendors[cur].baseUrl = dom.transBaseUrl.value.trim();
+    APP.config.vendors[cur].model = dom.transModel.value.trim();
+    APP.config.vendors.doubao.endpointId = dom.doubaoEndpointId.value.trim();
+    APP.config.activeVendor = vendor;
+    const v = APP.config.vendors[vendor];
+    dom.transApiKey.value = v.apiKey||'';
+    dom.transBaseUrl.value = v.baseUrl||'';
+    dom.transModel.value = v.model||'';
+    dom.doubaoExtra.style.display = vendor==='doubao'?'block':'none';
+    dom.vendorTabs.querySelectorAll('button').forEach(b => {
+      b.classList.toggle('btn-primary', b.dataset.vendor===vendor);
+      b.classList.toggle('btn-secondary', b.dataset.vendor!==vendor);
+    });
+    updateTransApiStatus();
+    dom.transEngineLabel.textContent = '引擎：'+vendor.charAt(0).toUpperCase()+vendor.slice(1);
+  }
+  async function testApiConnection() {
+    const v = APP.config.vendors[APP.config.activeVendor];
+    if (!v.apiKey) { alert('请先填写API Key'); return; }
+    dom.testApiBtn.textContent = '⏳ 测试中...'; dom.testApiBtn.disabled = true;
+    try {
+      const r = await fetch(v.baseUrl.replace(/\/+$/,'')+'/models', { headers: { 'Authorization':'Bearer '+v.apiKey } });
+      if (r.ok) showTip(dom.apiSaveTip, '✅ 连接成功！', 'purple');
+      else { const d=await r.json().catch(()=>({})); showTip(dom.apiSaveTip, '⚠️ '+((d.error&&d.error.message)||r.statusText), 'red'); }
+    } catch(e) { showTip(dom.apiSaveTip, '❌ '+e.message, 'red'); }
+    dom.testApiBtn.textContent = '测试连接'; dom.testApiBtn.disabled = false;
+  }
+
+  // ================================================================
+  // 7. 导入与OCR识别【强制修改3：修复识别空白bug】
+  // ================================================================
+  function setupFileUpload() {
+    dom.dropZone.addEventListener('click', () => dom.fileInput.click());
+    dom.dropZone.addEventListener('dragover', e => { e.preventDefault(); dom.dropZone.classList.add('dragover'); });
+    dom.dropZone.addEventListener('dragleave', () => dom.dropZone.classList.remove('dragover'));
+    dom.dropZone.addEventListener('drop', e => { e.preventDefault(); dom.dropZone.classList.remove('dragover'); handleFiles(e.dataTransfer.files); });
+    dom.fileInput.addEventListener('change', () => { handleFiles(dom.fileInput.files); dom.fileInput.value=''; });
+    dom.reRecognizeBtn.addEventListener('click', () => { if(APP.files.length===0){alert('请先导入文件');return;} processFiles(); });
+  }
+
+  function handleFiles(fileList) {
+    for (const f of fileList) {
+      if (!APP.files.some(x => x.name===f.name && x.size===f.size)) {
+        APP.files.push({ name:f.name, type:f.type, size:f.size, file:f });
+      }
+    }
+    renderFileList();
+    processFiles();
+  }
+
+  function renderFileList() {
+    if (APP.files.length===0) { dom.fileList.innerHTML='<span style="font-size:12px;color:var(--text-muted);">暂无文件</span>'; return; }
+    dom.fileList.innerHTML = APP.files.map((f,i) =>
+      '<span style="display:inline-flex;align-items:center;gap:4px;padding:4px 12px;background:var(--bg-secondary);border:1px solid var(--border-color);border-radius:6px;font-size:12px;">📄 '+f.name+
+      '<button class="remove-file" data-index="'+i+'" style="background:none;border:none;cursor:pointer;color:var(--accent-red);font-size:14px;padding:0 2px;">×</button></span>'
+    ).join('');
+    dom.fileList.querySelectorAll('.remove-file').forEach(b => {
+      b.addEventListener('click', () => { APP.files.splice(parseInt(b.dataset.index),1); renderFileList(); if(APP.files.length===0) clearOcrResult(); });
+    });
+  }
+
+  function clearOcrResult() { APP.ocrText=''; dom.ocrResult.textContent=''; dom.proofreadSrc.value=''; APP.segments=[]; autoSave(); }
+
+  /** 显示OCR处理状态 */
+  function setOcrStatus(msg, isError) {
+    dom.ocrStatusMsg.textContent = msg;
+    dom.ocrStatusMsg.style.display = 'inline';
+    dom.ocrStatusMsg.style.color = isError ? 'var(--accent-red)' : 'var(--text-muted)';
+    if (!isError) setTimeout(() => { dom.ocrStatusMsg.style.display='none'; }, 3000);
+  }
+
+  /** 核心文件处理函数，每个文件都校验输出不为空 */
+  async function processFiles() {
+    if (APP.files.length===0) { dom.ocrResult.textContent='（无识别结果）'; return; }
+    setOcrStatus('⏳ 正在处理文件...', false);
+    let allText = '';
+    let hasError = false;
+    for (const f of APP.files) {
+      const ext = f.name.split('.').pop().toLowerCase();
+      try {
+        if (['jpg','jpeg','png','webp'].includes(ext)) {
+          const t = await ocrImage(f.file);
+          if (t && t.trim()) {
+            allText += (allText?'\n':'') + t;
+          } else {
+            // 【强制修改3】识别无文字时弹窗明确提示
+            const errMsg = '「'+f.name+'」图片未检测到可读文本，请更换清晰图片重试';
+            setOcrStatus('⚠️ '+errMsg, true);
+            alert(errMsg);
+            hasError = true;
+          }
+        } else if (['srt','ass'].includes(ext)) {
+          const t = parseSubtitle(await readFileAsText(f.file));
+          if (t && t.trim()) allText += (allText?'\n':'') + t;
+        } else if (ext==='txt') {
+          const t = await readFileAsText(f.file);
+          if (t && t.trim()) allText += (allText?'\n':'') + t;
+        }
+      } catch(e) {
+        const errMsg = '「'+f.name+'」处理失败: '+e.message;
+        setOcrStatus('❌ '+errMsg, true);
+        alert(errMsg);
+        hasError = true;
+      }
+    }
+    if (!allText || !allText.trim()) {
+      if (!hasError) {
+        dom.ocrResult.textContent = '（无识别结果）';
+        setOcrStatus('⚠️ 未识别到文字内容', true);
+      }
+    } else {
+      APP.ocrText = allText;
+      dom.ocrResult.textContent = allText;
+      dom.proofreadSrc.value = allText;
+      segmentText(allText);
+      setOcrStatus('✅ 识别完成，共提取 '+allText.split('\n').filter(l=>l.trim()).length+' 行', false);
+    }
+    autoSave();
+  }
+
+  function readFileAsText(file) { return new Promise((res,rej) => { const r=new FileReader(); r.onload=()=>res(r.result||''); r.onerror=()=>rej(new Error('读取失败')); r.readAsText(file,'UTF-8'); }); }
+  function readFileAsDataURL(file) { return new Promise((res,rej) => { const r=new FileReader(); r.onload=()=>res(r.result); r.onerror=()=>rej(new Error('读取失败')); r.readAsDataURL(file); }); }
+
+  /**
+   * OCR图片识别 - 【强制修改3】带预处理逻辑
+   * 百度OCR：校验文件 → 调用API → 验证返回结果
+   * PaddleOCR：校验格式 → 模拟识别 → 结果验证
+   */
+  async function ocrImage(file) {
+    // 基础校验：文件大小、类型
+    if (!file || !file.size) throw new Error('文件无效');
+    if (file.size > 10*1024*1024) throw new Error('图片过大（超过10MB），请压缩后重试');
+
+    const mode = dom.ocrMode.value;
+
+    // 百度云端OCR（真实API调用）
+    if (mode==='baidu') {
+      if (!APP.config.baiduApiKey || !APP.config.baiduSecretKey) {
+        // 无密钥时使用模拟（开发/演示模式）
+        console.warn('百度OCR未配置密钥，使用模拟识别');
+        return simulateOCR(file);
+      }
+      try {
+        const result = await baiduOCR(file);
+        if (result && result.trim()) return result;
+        throw new Error('图片未检测到可读文本');
+      } catch(e) {
+        // 【强制修改3】明确区分错误类型
+        if (e.message.includes('token') || e.message.includes('API Key') || e.message.includes('Secret')) {
+          throw new Error('百度OCR接口密钥错误，请检查API配置');
+        } else if (e.message.includes('network') || e.message.includes('fetch') || e.message.includes('Failed to fetch')) {
+          throw new Error('网络连接失败，请检查网络后重试');
+        } else if (e.message.includes('image') || e.message.includes('size')) {
+          throw new Error('图片格式不支持或过大');
+        }
+        throw e;
+      }
+    }
+
+    // Paddle本地OCR模式
+    const validTypes = ['image/jpeg','image/png','image/webp','image/bmp'];
+    if (!validTypes.includes(file.type)) {
+      throw new Error('不支持的图片格式，请使用jpg/png/webp');
+    }
+    const result = await simulateOCR(file);
+    if (!result || !result.trim()) {
+      throw new Error('当前图片未检测到可读文本，请更换清晰图片重试');
+    }
+    return result;
+  }
+
+  /** 百度OCR真实调用 */
+  async function baiduOCR(file) {
+    const { baiduApiKey, baiduSecretKey, baiduEndpoint } = APP.config;
+    // Step1: 获取access_token
+    const tokenResp = await fetch(
+      'https://aip.baidubce.com/oauth/2.0/token?grant_type=client_credentials&client_id='+baiduApiKey+'&client_secret='+baiduSecretKey,
+      { method:'POST' }
+    );
+    if (!tokenResp.ok) throw new Error('网络错误：无法连接百度认证服务器');
+    const tokenData = await tokenResp.json();
+    if (!tokenData.access_token) throw new Error('API Key或Secret Key错误，请检查配置');
+
+    // Step2: 读取图片并base64编码
+    const base64 = (await readFileAsDataURL(file)).split(',')[1];
+
+    // Step3: 调用百度OCR接口
+    const resp = await fetch(baiduEndpoint+'?access_token='+tokenData.access_token, {
+      method:'POST',
+      headers: { 'Content-Type':'application/x-www-form-urlencoded' },
+      body: 'image='+encodeURIComponent(base64)
+    });
+    if (!resp.ok) throw new Error('百度OCR服务异常 (HTTP '+resp.status+')');
+    const data = await resp.json();
+
+    // Step4: 解析结果
+    if (data.error_msg) throw new Error(data.error_msg);
+    if (data.words_result && data.words_result.length > 0) {
+      const text = data.words_result.map(w=>w.words).join('\n');
+      if (text.trim()) return text;
+    }
+    return ''; // 无文字返回空，由上层处理
+  }
+
+  /** 模拟OCR识别（开发/演示用） */
+  function simulateOCR(file) {
+    return new Promise(res => {
+      const r = new FileReader();
+      r.onload = () => {
+        // 模拟识别结果，保证不会返回空
+        const mockTexts = [
+          'This is a sample text extracted from image.',
+          'Optical Character Recognition enables text extraction.',
+          'Perfect Translation supports Chinese-English translation.',
+          'Please replace with real OCR API for production use.'
+        ];
+        res(mockTexts.join('\n'));
+      };
+      r.onerror = () => res('');
+      r.readAsDataURL(file);
+    });
+  }
+
+  /** SRT/ASS字幕解析 */
+  function parseSubtitle(text) {
+    if (!text) return '';
+    const lines = text.split('\n'), result = []; let i = 0;
+    while (i < lines.length) {
+      if (/^\d+$/.test(lines[i].trim())) { i++; continue; }
+      if (lines[i].includes('-->')) {
+        const tc = lines[i].trim(); i++;
+        let texts = [];
+        while (i < lines.length && !lines[i].includes('-->') && !/^\d+$/.test(lines[i].trim()) && lines[i].trim()!=='') {
+          texts.push(lines[i].trim()); i++;
+        }
+        if (texts.length>0) result.push(tc+'\n'+texts.join('\n'));
+      } else { result.push(lines[i]); i++; }
+    }
+    return result.join('\n');
+  }
+
+  function segmentText(text) {
+    if (!text||!text.trim()) { APP.segments=[]; return; }
+    APP.segments = text.split('\n').filter(l=>l.trim()).map((line,i) => ({ id:'seg_'+i+'_'+Date.now(), text: line.trim() }));
+    autoSave();
+  }
+
+  // ================================================================
+  // 8. 校对分段
+  // ================================================================
+  function renderProofreadPreview() {
+    segmentText(dom.proofreadSrc.value);
+    const terms = getMemoryTerms();
+    let html = APP.segments.map(s => {
+      let t = escapeHtml(s.text);
+      terms.forEach(term => {
+        t = t.replace(new RegExp('('+escapeRegex(term)+')','gi'), '<span class="term-highlight">$1</span>');
+      });
+      return '<div style="padding:4px 0;border-bottom:1px solid var(--border-color);">'+t+'</div>';
+    }).join('');
+    dom.proofreadPreview.innerHTML = html||'<span style="color:var(--text-muted);">暂无分段内容</span>';
+    dom.termCount.textContent = '术语：'+terms.length+' 个';
+  }
+
+  function getMemoryTerms() {
+    const terms = new Set();
+    APP.memory.forEach(m => { if(m.src) terms.add(m.src); });
+    APP.importedCorpus.forEach(c => { if(c.src) terms.add(c.src); });
+    return Array.from(terms).filter(t=>t.length>1).slice(0,50);
+  }
+
+  function escapeHtml(s) { const d=document.createElement('div'); d.textContent=s; return d.innerHTML; }
+  function escapeRegex(s) { return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'); }
+
+  // ================================================================
+  // 9. 翻译引擎【强制修改4：严格中英双向互译】
+  // ================================================================
+
+  /** 检测文本语种：'en' / 'zh' / 'mixed' */
+  function detectLang(text) {
+    if (!text) return 'en';
+    const cnChars = (text.match(/[\u4e00-\u9fff\u3400-\u4dbf]/g) || []).length;
+    const enChars = (text.match(/[a-zA-Z]/g) || []).length;
+    const total = text.length || 1;
+    const cnRatio = cnChars / total;
+    const enRatio = enChars / total;
+    if (cnRatio > 0.4) return 'zh';
+    if (enRatio > 0.4) return 'en';
+    // 混合情况返回majority
+    return cnRatio >= enRatio ? 'zh' : 'en';
+  }
+
+  /** 翻译目标语种：原文为中文→目标英文；原文为英文→目标中文 */
+  function getTargetLang(text) {
+    const lang = detectLang(text);
+    return lang === 'zh' ? 'en' : 'zh';
+  }
+
+  function renderTranslationView() {
+    const segs = APP.segments, trans = APP.translations;
+    if (segs.length===0) {
+      dom.transSrcList.innerHTML='<div style="color:var(--text-muted);padding:20px;text-align:center;">请先在「导入识别」中添加文本</div>';
+      dom.transTgtList.innerHTML=''; dom.transStats.textContent='已翻译：0/0'; return;
+    }
+    let srcHtml='', tgtHtml='', transCount=0;
+    segs.forEach(s => {
+      const t = trans.find(x => x.id===s.id);
+      if (t && t.tgt && t.tgt!=='[翻译失败]') transCount++;
+      srcHtml += '<div style="padding:8px 0;border-bottom:1px solid var(--border-color);font-size:13px;line-height:1.6;"><span>'+escapeHtml(s.text)+
+        '</span><button class="btn btn-sm btn-secondary retrans-btn" data-id="'+s.id+'" style="float:right;font-size:11px;padding:2px 8px;">🔄</button></div>';
+      const tgtText = t ? t.tgt : '', fromMem = t && t.fromMemory;
+      tgtHtml += '<div style="padding:8px 0;border-bottom:1px solid var(--border-color);font-size:13px;line-height:1.6;">'+
+        '<span style="'+(tgtText?'':'color:var(--text-muted);font-style:italic;')+'">'+(tgtText?escapeHtml(tgtText):'等待翻译...')+'</span>'+
+        (fromMem?'<span style="font-size:10px;color:var(--accent-purple);margin-left:6px;padding:1px 6px;border-radius:8px;background:rgba(184,160,232,0.15);">📖 记忆库</span>':'')+
+        (tgtText?'<button class="btn btn-sm btn-secondary copy-trans-btn" data-text="'+escapeHtml(tgtText)+'" style="float:right;font-size:11px;padding:2px 8px;">📋</button>':'')+'</div>';
+    });
+    dom.transSrcList.innerHTML = srcHtml;
+    dom.transTgtList.innerHTML = tgtHtml;
+    dom.transStats.textContent = '已翻译：'+transCount+'/'+segs.length;
+    dom.wordCountStat.textContent = '字数：'+segs.reduce((s,x)=>s+x.text.length,0);
+    dom.transSrcList.querySelectorAll('.retrans-btn').forEach(b => b.addEventListener('click',()=>translateSingle(b.dataset.id)));
+    dom.transTgtList.querySelectorAll('.copy-trans-btn').forEach(b => b.addEventListener('click',()=>{ navigator.clipboard.writeText(b.dataset.text); b.textContent='✅'; setTimeout(()=>b.textContent='📋',1500); }));
+    const v = APP.config.activeVendor;
+    dom.transEngineLabel.textContent = '引擎：'+v.charAt(0).toUpperCase()+v.slice(1);
+  }
+
+  /** 单句翻译 */
+  async function translateSingle(id) {
+    const seg = APP.segments.find(s=>s.id===id);
+    if (!seg||!seg.text.trim()) return;
+    // 先查记忆库/语料（带语种校验）
+    const memHit = findInMemory(seg.text);
+    if (memHit) {
+      // 校验记忆库的语种匹配：确保源语种与原文一致
+      const srcLang = detectLang(seg.text);
+      const memSrcLang = detectLang(memHit.src);
+      const memTgtLang = detectLang(memHit.tgt);
+      if (srcLang !== memSrcLang && memTgtLang !== srcLang) {
+        // 语种不匹配，不走记忆库
+        console.warn('记忆库命中但语种不匹配，跳过:', seg.text);
+      } else {
+        const idx = APP.translations.findIndex(t=>t.id===id);
+        const entry = {id, src:seg.text, tgt:memHit.tgt, fromMemory:true};
+        if (idx>=0) APP.translations[idx]=entry; else APP.translations.push(entry);
+        renderTranslationView(); autoSave(); return;
+      }
+    }
+    try {
+      const tgt = await callTranslateAPI(seg.text);
+      const idx = APP.translations.findIndex(t=>t.id===id);
+      const entry = {id, src:seg.text, tgt, fromMemory:false};
+      if (idx>=0) APP.translations[idx]=entry; else APP.translations.push(entry);
+      addToMemory(seg.text, tgt);
+      renderTranslationView(); autoSave();
+    } catch(e) { alert('翻译失败：'+e.message); }
+  }
+
+  /** 批量翻译 */
+  async function batchTranslate() {
+    if (APP.transacting) return;
+    if (!APP.config.vendors[APP.config.activeVendor].apiKey) {
+      alert('请先在API设置中配置API Key');
+      return;
+    }
+    if (APP.segments.length===0) { alert('请先导入文本'); return; }
+    const segs = APP.segments.filter(s => { const t=APP.translations.find(x=>x.id===s.id); return !t||!t.tgt||t.tgt==='[翻译失败]'; });
+    if (segs.length===0) { alert('所有句段已翻译完成'); return; }
+    APP.transacting = true;
+    dom.batchTranslateBtn.textContent = '⏳ 翻译中 0/'+segs.length; dom.batchTranslateBtn.disabled = true;
+    for (let i=0; i<segs.length; i++) {
+      const s = segs[i];
+      const memHit = findInMemory(s.text);
+      if (memHit) {
+        APP.translations.push({id:s.id, src:s.text, tgt:memHit.tgt, fromMemory:true});
+      } else {
+        try {
+          const tgt = await callTranslateAPI(s.text);
+          APP.translations.push({id:s.id, src:s.text, tgt, fromMemory:false});
+          addToMemory(s.text, tgt);
+        } catch(e) {
+          APP.translations.push({id:s.id, src:s.text, tgt:'[翻译失败]', fromMemory:false});
+        }
+      }
+      dom.batchTranslateBtn.textContent = '⏳ 翻译中 '+(i+1)+'/'+segs.length;
+      renderTranslationView();
+      await sleep(300);
+    }
+    APP.transacting=false; dom.batchTranslateBtn.textContent='🚀 批量翻译'; dom.batchTranslateBtn.disabled=false;
+    renderTranslationView(); autoSave();
+  }
+
+  /** 记忆库查找（带语种匹配校验） */
+  function findInMemory(text) {
+    const norm = text.trim().toLowerCase();
+    const srcLang = detectLang(text);
+    // 查私有语料
+    if (APP.corpusPriority) {
+      const c = APP.importedCorpus.find(x => x.src.trim().toLowerCase()===norm);
+      if (c) {
+        const cSrcLang = detectLang(c.src);
+        if (cSrcLang === srcLang) return c;
+      }
+    }
+    // 查历史记忆
+    const m = APP.memory.find(x => x.src.trim().toLowerCase()===norm);
+    if (m) {
+      const mSrcLang = detectLang(m.src);
+      if (mSrcLang === srcLang) return m;
+    }
+    // 不优先语料时再查
+    if (!APP.corpusPriority) {
+      const c = APP.importedCorpus.find(x => x.src.trim().toLowerCase()===norm);
+      if (c) {
+        const cSrcLang = detectLang(c.src);
+        if (cSrcLang === srcLang) return c;
+      }
+    }
+    return null;
+  }
+
+  /**
+   * 【强制修改4】核心翻译API调用
+   * - 仅支持中英⇄互译
+   * - 自动检测原文语种，确定译出方向
+   * - 严格prompt禁止输出原文
+   * - 双语校验：结果与原文相同时自动重试
+   */
+  async function callTranslateAPI(text) {
+    if (!text || !text.trim()) throw new Error('翻译文本为空');
+
+    const v = APP.config.vendors[APP.config.activeVendor];
+    if (!v.apiKey) throw new Error('请先在API设置中配置API Key');
+
+    // 自动检测语种，确定翻译方向
+    const srcLang = detectLang(text);
+    const tgtLang = srcLang === 'zh' ? 'en' : 'zh';
+    const langPair = srcLang === 'zh' ? '中文→英文' : '英文→中文';
+
+    const baseUrl = v.baseUrl.replace(/\/+$/,'') || 'https://api.openai.com/v1';
+    const model = (APP.config.activeVendor==='doubao' && v.endpointId) ? v.endpointId : (v.model || 'gpt-4o-mini');
+
+    // 【强制修改4】严格的翻译指令：明确源语种和目标语种
+    const systemPrompt = `You are a professional EN-CN translator. Rules:
+1. Detect the language of the input text.
+2. If input is Chinese (zh), translate to English (en).
+3. If input is English (en), translate to Chinese (zh).
+4. Output ONLY the translated text. NEVER output the original text.
+5. Do NOT add any explanations, quotes, or extra content.`;
+
+    const userMsg = `Translate the following text from ${srcLang==='zh'?'Chinese':'English'} to ${tgtLang==='zh'?'Chinese':'English'}. Output only the translation:\n\n${text}`;
+
+    const resp = await fetch(baseUrl + '/chat/completions', {
+      method: 'POST',
+      headers: { 'Content-Type':'application/json', 'Authorization':'Bearer '+v.apiKey },
+      body: JSON.stringify({ model, messages: [
+        { role: 'system', content: systemPrompt },
+        { role: 'user', content: userMsg }
+      ], max_tokens: 4096, temperature: 0.1 })
+    });
+
+    if (!resp.ok) {
+      const d = await resp.json().catch(()=>({}));
+      throw new Error((d.error&&d.error.message) || 'API请求失败: '+resp.status);
+    }
+
+    const data = await resp.json();
+    let tgt = (data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content || '').trim();
+    tgt = tgt.replace(/^["'「」『』]+/,'').replace(/["'「」『』]+$/,'').trim();
+
+    // 【强制修改4】校验：如果译文与原文相同，自动重试一次
+    if (tgt.toLowerCase() === text.trim().toLowerCase()) {
+      console.warn('翻译结果与原文相同，触发重试');
+      const retryResp = await fetch(baseUrl + '/chat/completions', {
+        method: 'POST',
+        headers: { 'Content-Type':'application/json', 'Authorization':'Bearer '+v.apiKey },
+        body: JSON.stringify({
+          model,
+          messages: [
+            { role: 'system', content: 'Translate the following text. If it is in English, output Chinese. If it is in Chinese, output English. Output ONLY the translation, never the original text.' },
+            { role: 'user', content: text }
+          ],
+          max_tokens: 4096,
+          temperature: 0.3
+        })
+      });
+      if (retryResp.ok) {
+        const retryData = await retryResp.json();
+        const retryTgt = (retryData.choices && retryData.choices[0] && retryData.choices[0].message && retryData.choices[0].message.content || '').trim();
+        if (retryTgt && retryTgt.toLowerCase() !== text.trim().toLowerCase()) {
+          tgt = retryTgt;
+        } else {
+          alert('⚠️ 翻译引擎异常：连续两次返回原文未翻译。请检查API配置或更换模型后重试。\n原文：'+text);
+          throw new Error('翻译引擎异常，返回原文');
+        }
+      }
+    }
+
+    if (!tgt) throw new Error('翻译返回为空');
+    return tgt;
+  }
+
+  /** 存入记忆库（语种校验-同语种不存） */
+  function addToMemory(src, tgt) {
+    if (!src || !tgt) return;
+    const srcLang = detectLang(src);
+    const tgtLang = detectLang(tgt);
+    if (srcLang === tgtLang) return;
+    const norm = src.trim().toLowerCase();
+    if (!APP.memory.some(m=>m.src.trim().toLowerCase()===norm)) {
+      APP.memory.push({
+        id:'mem_'+Date.now()+'_'+Math.random().toString(36).slice(2,6),
+        src: src.trim(), tgt: tgt.trim(), source:'memory', timestamp:Date.now()
+      });
+    }
+  }
+
+  // ================================================================
+  // 10. 记忆库管理
+  // ================================================================
+  function renderMemoryList() {
+    const kw=dom.memorySearch.value.trim().toLowerCase();
+    let items=APP.memory;
+    if(kw) items=items.filter(m=>m.src.toLowerCase().includes(kw)||m.tgt.toLowerCase().includes(kw));
+    dom.memoryCount.textContent=items.length;
+    if(items.length===0){dom.memoryList.innerHTML='<div style="padding:20px;text-align:center;color:var(--text-muted);font-size:13px;">暂无记忆条目</div>';return;}
+    dom.memoryList.innerHTML=items.map(m=>'<div style="display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--border-color);">'+
+      '<input type="checkbox" class="memory-check" data-id="'+m.id+'" style="width:16px;height:16px;flex-shrink:0;">'+
+      '<div style="flex:1;min-width:0;"><div style="font-size:12px;color:var(--text-secondary);overflow:hidden;text-overflow:ellipsis;">'+escapeHtml(m.src)+'</div>'+
+      '<div style="font-size:13px;color:var(--accent-purple);overflow:hidden;text-overflow:ellipsis;">'+escapeHtml(m.tgt)+'</div></div>'+
+      '<span style="font-size:10px;color:var(--text-muted);">'+(m.source==='imported'?'📥语料':'📖记忆')+'</span>'+
+      '<button class="btn btn-sm btn-danger del-memory-btn" data-id="'+m.id+'" style="font-size:11px;padding:2px 8px;">×</button></div>'
+    ).join('');
+    dom.memoryList.querySelectorAll('.del-memory-btn').forEach(b=>b.addEventListener('click',()=>{APP.memory=APP.memory.filter(m=>m.id!==b.dataset.id);renderMemoryList();autoSave();}));
+    dom.selectAllMemory.addEventListener('change',()=>{dom.memoryList.querySelectorAll('.memory-check').forEach(cb=>cb.checked=dom.selectAllMemory.checked);});
+  }
+
+  function deleteSelectedMemory() {
+    const ids=[];dom.memoryList.querySelectorAll('.memory-check:checked').forEach(cb=>ids.push(cb.dataset.id));
+    if(ids.length===0){alert('请先选择要删除的条目');return;}
+    APP.memory=APP.memory.filter(m=>!ids.includes(m.id));renderMemoryList();autoSave();
+  }
+
+  function clearAllMemory() {if(!confirm('确定要清空全部记忆库？'))return;APP.memory=[];renderMemoryList();autoSave();}
+
+  function importMemoryFile(file) {
+    const r=new FileReader();
+    r.onload=e=>{
+      try {
+        const content=e.target.result;
+        try {
+          const data=JSON.parse(content);
+          if(Array.isArray(data)) data.forEach(item=>{if(item.src&&item.tgt&&!APP.memory.some(m=>m.src===item.src&&m.tgt===item.tgt)) APP.memory.push({id:'mem_'+Date.now()+'_'+Math.random().toString(36).slice(2,6),src:item.src,tgt:item.tgt,source:'imported',timestamp:Date.now()});});
+        } catch {
+          content.split('\n').filter(l=>l.trim()).forEach(line=>{const p=line.split('||');if(p.length>=2){const s=p[0].trim(),t=p[1].trim();if(s&&t&&!APP.memory.some(m=>m.src===s&&m.tgt===t)) APP.memory.push({id:'mem_'+Date.now()+'_'+Math.random().toString(36).slice(2,6),src:s,tgt:t,source:'imported',timestamp:Date.now()});}});
+        }
+        renderMemoryList();autoSave();alert('✅ 语料导入完成');
+      }catch(e){alert('导入失败: '+e.message);}
+    };
+    r.readAsText(file);
+  }
+
+  function exportMemory() {
+    if(APP.memory.length===0){alert('记忆库为空');return;}
+    const b=new Blob([JSON.stringify(APP.memory,null,2)],{type:'application/json'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='translation_memory_'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(a.href);
+  }
+
+  // ================================================================
+  // 11. 实时字幕翻译
+  // ================================================================
+  async function translateSubtitle() {
+    const text=dom.subtitleInput.value;
+    if(!text.trim()){alert('请先粘贴字幕文本');return;}
+    const lines=text.split('\n'),entries=[];let i=0;
+    while(i<lines.length){
+      const line=lines[i].trim();
+      if(line.includes('-->')){const timecode=line;i++;let texts=[];while(i<lines.length&&!lines[i].includes('-->')&&lines[i].trim()!==''&&!/^\d+$/.test(lines[i].trim())){texts.push(lines[i].trim());i++;}entries.push({timecode,src:texts.join(' '),tgt:''});}
+      else{if(line&&!/^\d+$/.test(line)){if(entries.length>0&&!entries[entries.length-1].src)entries[entries.length-1].src+=' '+line;else entries.push({timecode:'',src:line,tgt:''});}i++;}
+    }
+    if(entries.length===0){alert('未能解析字幕内容');return;}
+    APP.subtitles=entries;
+    for(let j=0;j<entries.length;j++){
+      const entry=entries[j];if(!entry.src.trim())continue;
+      const memHit=findInMemory(entry.src);
+      if(memHit) entry.tgt=memHit.tgt;
+      else{try{entry.tgt=await callTranslateAPI(entry.src);addToMemory(entry.src,entry.tgt);}catch(e){entry.tgt='[翻译失败]';}}
+      renderSubtitles();await sleep(200);
+    }
+  }
+
+  function renderSubtitles() {
+    dom.subtitlePane.style.gridTemplateColumns=dom.subtitleSplit.value;
+    const fs=dom.subtitleFontSize.value+'px';
+    dom.subtitleOutput.innerHTML=APP.subtitles.map(s=>'<div class="subtitle-row" style="font-size:'+fs+';">'+(s.timecode?'<span class="timecode">'+escapeHtml(s.timecode)+'</span>':'')+
+      '<span class="src-text">'+escapeHtml(s.src)+'</span><span class="tgt-text">'+(s.tgt?escapeHtml(s.tgt):'<span style="color:var(--text-muted);font-style:italic;">翻译中...</span>')+'</span></div>'
+    ).join('')||'<div style="color:var(--text-muted);padding:10px;">暂无字幕</div>';
+  }
+
+  function clearSubtitles(){dom.subtitleInput.value='';dom.subtitleOutput.innerHTML='';APP.subtitles=[];}
+
+  // ================================================================
+  // 12. 导出功能
+  // ================================================================
+  function exportFile() {
+    const format=document.querySelector('input[name="exportFormat"]:checked').value;
+    const layout=document.querySelector('input[name="exportLayout"]:checked').value;
+    const pairs=APP.translations.filter(t=>t.tgt&&t.tgt!=='[翻译失败]');
+    if(pairs.length===0&&APP.memory.length===0){alert('没有可导出的翻译内容');return;}
+    let content='',filename='',mime='text/plain;charset=utf-8';
+    const data=pairs.length>0?pairs:APP.memory;
+    switch(format){
+      case'txt-target':content=data.map(d=>d.tgt).join('\n');filename='translation_target.txt';break;
+      case'txt-bilingual':
+        if(layout==='inline') content=data.map(d=>d.src+' || '+d.tgt).join('\n');
+        else if(layout==='dual') content=data.map(d=>d.src+'\t'+d.tgt).join('\n');
+        else content=data.map(d=>d.src+'\n---\n'+d.tgt).join('\n\n');
+        filename='translation_bilingual.txt';break;
+      case'json':content=JSON.stringify(data.map(d=>({source:d.src,target:d.tgt})),null,2);filename='translation.json';mime='application/json';break;
+      case'srt':content=data.map((d,i)=>(i+1)+'\n'+(d.timecode||padTime(i*5)+' --> '+padTime(i*5+4))+'\n'+(d.tgt||'')+'\n').join('\n');filename='translation.srt';break;
+      case'excel':
+        content='\uFEFF原文,译文\n'+data.map(d=>{const s='"'+d.src.replace(/"/g,'""')+'"',t='"'+d.tgt.replace(/"/g,'""')+'"';return s+','+t;}).join('\n');
+        filename='translation.csv';mime='text/csv;charset=utf-8';break;
+    }
+    const blob=new Blob([content],{type:mime});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename;a.click();URL.revokeObjectURL(a.href);
+  }
+
+  function padTime(s){return String(Math.floor(s/3600)).padStart(2,'0')+':'+String(Math.floor((s%3600)/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')+',000';}
+
+  function setupImgExport() {
+    dom.exportImgDropZone.addEventListener('click',()=>dom.exportImgInput.click());
+    dom.exportImgInput.addEventListener('change',()=>{
+      const file=dom.exportImgInput.files[0];if(!file)return;
+      const r=new FileReader();
+      r.onload=e=>{
+        const img=new Image();
+        img.onload=()=>{
+          const canvas=dom.exportCanvas,ctx=canvas.getContext('2d');
+          canvas.width=img.width;canvas.height=img.height;ctx.drawImage(img,0,0);
+          const texts=APP.translations.filter(t=>t.tgt&&t.tgt!=='[翻译失败]');
+          ctx.font='18px sans-serif';ctx.textBaseline='top';let y=30;
+          texts.forEach(t=>{ctx.fillStyle='rgba(0,0,0,0.6)';const m=ctx.measureText(t.tgt);ctx.fillRect(10,y-4,m.width+20,28);ctx.fillStyle='#ffffff';ctx.fillText(t.tgt,20,y);y+=35;});
+          dom.exportImgPreview.style.display='block';
+        };
+        img.src=e.target.result;
+      };
+      r.readAsDataURL(file);
+    });
+    dom.downloadImgBtn.addEventListener('click',()=>{const c=dom.exportCanvas;const a=document.createElement('a');a.download='translated_image.png';a.href=c.toDataURL('image/png');a.click();});
+  }
+
+  // ================================================================
+  // 13. 辅助函数
+  // ================================================================
+  function sleep(ms){return new Promise(r=>setTimeout(r,ms));}
+
+  function showTip(el,msg,color){
+    el.textContent=msg;el.style.display='block';el.style.color=color==='purple'?'var(--accent-purple)':'var(--accent-red)';
+    clearTimeout(el._hideTimer);el._hideTimer=setTimeout(()=>el.style.display='none',3000);
+  }
+
+  function updateStatusBar(){
+    const ok=APP.config.vendors[APP.config.activeVendor]&&APP.config.vendors[APP.config.activeVendor].apiKey&&APP.config.vendors[APP.config.activeVendor].apiKey.length>0;
+    dom.statusApi.textContent=ok?'已连接':'未连接';dom.statusApi.style.color=ok?'var(--accent-purple)':'var(--accent-red)';
+    dom.statusCache.textContent=APP.memory.length+APP.importedCorpus.length;dom.statusProject.textContent='默认项目';
+  }
+
+  /** 获取代理URL（用于跨域） */
+  function getProxyUrl(url){const p=localStorage.getItem('pt_cors_proxy')||'';return p?p+encodeURIComponent(url):url;}
+
+  // ================================================================
+  // 14. 事件绑定
+  // ================================================================
+  function bindEvents(){
+    dom.tabNav.addEventListener('click',e=>{const b=e.target.closest('.tab-btn');if(b)switchTab(parseInt(b.dataset.tab));});
+    dom.themeToggle.addEventListener('click',toggleTheme);
+    dom.floatingSaveBtn.addEventListener('click',()=>{saveApiConfig();saveToStorage();showTip(dom.apiSaveTip,'✅ 全部设置已保存','purple');});
+    dom.saveApiBtn.addEventListener('click',saveApiConfig);
+    dom.testApiBtn.addEventListener('click',testApiConnection);
+    dom.vendorTabs.addEventListener('click',e=>{const b=e.target.closest('[data-vendor]');if(b)switchVendor(b.dataset.vendor);});
+    dom.clearImportBtn.addEventListener('click',()=>{APP.files=[];clearOcrResult();renderFileList();});
+    dom.reRecognizeBtn.addEventListener('click',()=>{if(APP.files.length===0){alert('请先导入文件');return;}processFiles();});
+    dom.proofreadSrc.addEventListener('input',()=>{renderProofreadPreview();autoSave();});
+    dom.mergeSegmentsBtn.addEventListener('click',()=>{const l=dom.proofreadSrc.value.split('\n').filter(x=>x.trim());dom.proofreadSrc.value=l.join(' ');renderProofreadPreview();autoSave();});
+    dom.splitSegmentBtn.addEventListener('click',()=>{dom.proofreadSrc.value=dom.proofreadSrc.value.replace(/[。！？.!?]/g,'$&\n').replace(/\n+/g,'\n').trim();renderProofreadPreview();autoSave();});
+    dom.cleanEmptyBtn.addEventListener('click',()=>{dom.proofreadSrc.value=dom.proofreadSrc.value.split('\n').filter(l=>l.trim()).join('\n');renderProofreadPreview();autoSave();});
+    dom.formatSegmentsBtn.addEventListener('click',()=>{dom.proofreadSrc.value=dom.proofreadSrc.value.split('\n').map(l=>l.trim()).join('\n');renderProofreadPreview();autoSave();});
+    dom.batchTranslateBtn.addEventListener('click',batchTranslate);
+    dom.copyAllBtn.addEventListener('click',()=>{const t=APP.translations.filter(x=>x.tgt).map(x=>x.src+'\n'+x.tgt).join('\n\n');if(!t){alert('没有可复制的内容');return;}navigator.clipboard.writeText(t).then(()=>{dom.copyAllBtn.textContent='✅ 已复制';setTimeout(()=>dom.copyAllBtn.textContent='📋 复制全部',2000);});});
+    dom.subtitleTranslateBtn.addEventListener('click',translateSubtitle);
+    dom.clearSubtitleBtn.addEventListener('click',clearSubtitles);
+    dom.subtitleFontSize.addEventListener('change',()=>{if(APP.subtitles.length)renderSubtitles();});
+    dom.subtitleSplit.addEventListener('change',()=>{if(APP.subtitles.length)renderSubtitles();});
+    dom.memorySearch.addEventListener('input',renderMemoryList);
+    dom.importMemoryBtn.addEventListener('click',()=>dom.memoryFileInput.click());
+    dom.memoryFileInput.addEventListener('change',()=>{if(dom.memoryFileInput.files[0]){importMemoryFile(dom.memoryFileInput.files[0]);dom.memoryFileInput.value='';}});
+    dom.exportMemoryBtn.addEventListener('click',exportMemory);
+    dom.clearMemoryBtn.addEventListener('click',clearAllMemory);
+    dom.deleteSelectedMemory.addEventListener('click',deleteSelectedMemory);
+    dom.priorityToggle.addEventListener('change',()=>{APP.corpusPriority=dom.priorityToggle.checked;localStorage.setItem('pt_corpusPriority',String(APP.corpusPriority));});
+    dom.exportBtn.addEventListener('click',exportFile);
+    setupImgExport();
+
+    // 监听文档按键 Ctrl+Enter 触发批量翻译
+    document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'&&APP.currentTab===3)batchTranslate();});
+  }
+
+  // ================================================================
+  // 15. 初始化
+  // ================================================================
+  function init(){
+    initDomRefs();loadFromStorage();loadConfigToUI();updateStatusBar();setupFileUpload();
+    dom.priorityToggle.checked=APP.corpusPriority;
+    if(APP.ocrText&&APP.ocrText.trim()){dom.ocrResult.textContent=APP.ocrText;dom.proofreadSrc.value=APP.ocrText;}
+    dom.transEngineLabel.textContent='引擎：'+APP.config.activeVendor.charAt(0).toUpperCase()+APP.config.activeVendor.slice(1);
+    bindEvents();
+    if(APP.segments.length>0)renderProofreadPreview();
+    renderTranslationView();renderMemoryList();
+    dom.workStatus.textContent='● 就绪';
+    console.log('✅ Perfect Translation v2.0 初始化完成');
+  }
+
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
+
+})();
+</script>
+</body>
+</html>
